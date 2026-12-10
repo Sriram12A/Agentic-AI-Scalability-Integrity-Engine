@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic AI Scalability &amp; Integrity Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+
+  <header class="border-b border-slate-800 bg-slate-900/70">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div>
+        <h1 class="text-lg font-bold text-white">Agentic AI Scalability &amp; Integrity Engine</h1>
+        <p class="text-xs text-slate-400">
+          Dynamic Algorithm Fetching · Synaptic Pruning · Parallel Meta LLaMA · False-Positive Integrity Filter
+        </p>
+      </div>
+      <span class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 font-mono text-xs text-cyan-300">
+        Local Flask Async Engine
+      </span>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl space-y-6 px-6 py-6">
+
+    <!-- Input & Sample Controls -->
+    <section class="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-4">
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <button type="button" onclick="runSample('complex')"
+          class="rounded-lg border border-slate-700 bg-slate-950 p-3 text-left transition hover:border-cyan-500">
+          <div class="text-xs font-semibold text-cyan-300">1. Complex Multi-Agent Query</div>
+          <div class="mt-1 text-[11px] text-slate-400">Triggers Multi-Branch-Parallel + 3 LLaMA workers</div>
+        </button>
+
+        <button type="button" onclick="runSample('pruning')"
+          class="rounded-lg border border-slate-700 bg-slate-950 p-3 text-left transition hover:border-emerald-500">
+          <div class="text-xs font-semibold text-emerald-300">2. Noisy Context Pruning Test</div>
+          <div class="mt-1 text-[11px] text-slate-400">Drops irrelevant chunks via Synaptic Pruning</div>
+        </button>
+
+        <button type="button" onclick="runSample('hallucination')"
+          class="rounded-lg border border-slate-700 bg-slate-950 p-3 text-left transition hover:border-amber-500">
+          <div class="text-xs font-semibold text-amber-300">3. Hallucination &amp; False-Positive Test</div>
+          <div class="mt-1 text-[11px] text-slate-400">Tests ungrounded claim detection vs paraphrase pass</div>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-12">
+        <div class="md:col-span-8">
+          <label for="queryInput" class="mb-1 block text-xs font-medium text-slate-300">Enterprise Query</label>
+          <textarea id="queryInput" rows="2"
+            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-cyan-500 focus:outline-none">Audit Q3 vendor invoices, verify SOX compliance policy, and evaluate financial risk.</textarea>
+        </div>
+        <div class="md:col-span-4 flex flex-col justify-between gap-2">
+          <div>
+            <label for="modeSelect" class="mb-1 block text-xs font-medium text-slate-300">Execution Mode</label>
+            <select id="modeSelect"
+              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none">
+              <option value="normal">Normal Execution</option>
+              <option value="hallucination">Hallucination Stress Test (Flagged)</option>
+              <option value="false_positive">Paraphrase Test (False-Positive Avoided)</option>
+            </select>
+          </div>
+          <button id="runBtn" type="button" onclick="submitRun()"
+            class="w-full rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cyan-500 disabled:opacity-50">
+            Run Engine
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metric Cards -->
+    <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+        <div class="text-[11px] uppercase text-slate-400">Selected Algorithm</div>
+        <div id="cardAlgo" class="mt-1.5 font-mono text-base font-bold text-cyan-300">—</div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+        <div class="text-[11px] uppercase text-slate-400">Synaptic Pruning %</div>
+        <div id="cardPrune" class="mt-1.5 font-mono text-base font-bold text-emerald-400">—</div>
+        <div id="cardPruneSub" class="mt-0.5 text-[11px] text-slate-500">—</div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+        <div class="text-[11px] uppercase text-slate-400">Parallel vs Sequential</div>
+        <div id="cardLatency" class="mt-1.5 font-mono text-base font-bold text-indigo-300">—</div>
+        <div id="cardLatencySub" class="mt-0.5 text-[11px] text-slate-500">—</div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+        <div class="text-[11px] uppercase text-slate-400">Relevance Score</div>
+        <div id="cardRelevance" class="mt-1.5 font-mono text-base font-bold text-cyan-300">—</div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+        <div class="text-[11px] uppercase text-slate-400">False-Positive Status</div>
+        <div id="cardFpStatus" class="mt-1.5 font-mono text-sm font-bold text-amber-300">—</div>
+        <div id="cardFpSub" class="mt-0.5 text-[11px] text-slate-500 line-clamp-2">—</div>
+      </div>
+    </section>
+
+    <!-- Final Output & Worker Breakdown -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="lg:col-span-6 rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+        <h2 class="mb-3 text-xs font-semibold uppercase tracking-wider text-cyan-400">
+          Distributed Meta LLaMA Workers
+        </h2>
+        <div id="workersPanel" class="space-y-2.5 text-xs text-slate-400">
+          Click a sample button or "Run Engine" to execute parallel workers.
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+        <h2 class="mb-3 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+          Final Output
+        </h2>
+        <pre id="finalOutput"
+          class="whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-950 p-3 font-sans text-xs leading-relaxed text-slate-200">Awaiting execution...</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const NOISY_CHUNKS = [
+      "Q3 Vendor Ledger VND-4091: Apex Cloud Services total $4,850 across 4 verified invoices with Net-30 terms.",
+      "SOX Section 404 Compliance Policy: dual approval is required for payouts above $10,000.",
+      "Cafeteria Tuesday menu: grilled vegetables, tomato soup, sparkling water.",
+      "Building B2 parking garage repainting schedule starts next Wednesday.",
+      "Printer toner inventory count completed for Building C reception desk.",
+      "Softball practice moved to Field 4 due to evening drizzle.",
+      "Annual office plant watering reminder for third floor lobby."
+    ];
+
+    let activeChunks = null;
+
+    function runSample(type) {
+      const q = document.getElementById('queryInput');
+      const m = document.getElementById('modeSelect');
+      activeChunks = null;
+
+      if (type === 'complex') {
+        q.value = "Audit Q3 vendor invoices, verify SOX compliance policy, and evaluate financial risk.";
+        m.value = "normal";
+      } else if (type === 'pruning') {
+        q.value = "Audit Q3 vendor invoices and verify SOX compliance policy.";
+        m.value = "normal";
+        activeChunks = NOISY_CHUNKS;
+      } else if (type === 'hallucination') {
+        q.value = "Analyze Q3 vendor invoices and verify compliance thresholds.";
+        m.value = m.value === "hallucination" ? "false_positive" : "hallucination";
+      }
+      submitRun();
+    }
+
+    async function submitRun() {
+      const query = document.getElementById('queryInput').value.trim();
+      const mode = document.getElementById('modeSelect').value;
+      const btn = document.getElementById('runBtn');
+      if (!query) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Running...';
+
+      try {
+        const payload = { query, mode };
+        if (activeChunks) payload.context_chunks = activeChunks;
+
+        const res = await fetch('/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+
+        document.getElementById('cardAlgo').textContent = data.algorithm;
+        document.getElementById('cardPrune').textContent = `${data.pruning_percentage}%`;
+        document.getElementById('cardPruneSub').textContent = `${data.kept_chunks} kept / ${data.dropped_chunks} pruned`;
+
+        document.getElementById('cardLatency').textContent = `${data.parallel_ms} ms`;
+        document.getElementById('cardLatencySub').textContent = `Seq: ${data.sequential_ms} ms (${data.speedup_factor}x speedup)`;
+
+        document.getElementById('cardRelevance').textContent = data.relevance_score.toFixed(2);
+        document.getElementById('cardFpStatus').textContent = data.false_positive_status;
+        document.getElementById('cardFpSub').textContent = data.integrity_reason;
+        document.getElementById('finalOutput').textContent = data.final_output;
+
+        document.getElementById('workersPanel').innerHTML = data.workers.map(w => `
+          <div class="rounded-lg border border-slate-800 bg-slate-950 p-3">
+            <div class="flex items-center justify-between font-mono text-[11px]">
+              <span class="font-bold text-indigo-300">${w.worker_id} · ${w.subtask}</span>
+              <span class="text-cyan-300">${w.latency_ms} ms</span>
+            </div>
+            <p class="mt-1 text-slate-300">${w.output}</p>
+          </div>
+        `).join('');
+      } catch (err) {
+        document.getElementById('finalOutput').textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run Engine';
+      }
+    }
+  </script>
+</body>
+</html>
